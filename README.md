@@ -6,9 +6,6 @@ It ingests from databases, folders and REST APIs and lands raw data in an **S3 o
 
 The whole thing runs on a laptop with no external services (`make demo`). Switching to AWS, Azure or docker-compose is a config change, not a code change.
 
----
-
-## Description
 
 | Area | Implementation |
 |---|---|
