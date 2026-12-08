@@ -1,0 +1,52 @@
+# Laptop / CI profile: zero external services. Everything lands under ./.data
+lake:
+  backend: local
+  root: .data/lake
+
+warehouse_url: sqlite:///.data/warehouse.db
+
+docstore:
+  backend: local
+  path: .data/docstore
+
+vectorstore:
+  backend: local
+  path: .data/vectors
+
+embedder:
+  type: hashing          # offline + deterministic; switch to sentence-transformers for semantic quality
+  dim: 384
+
+chunking:
+  max_tokens: 60           # small because demo docs are short; 200-400 for real corpora
+  overlap: 10
+  overlap_turns: 1
+
+sources:
+  - name: crm                         # structured: relational DB, incremental on updated_at
+    type: sql
+    url: sqlite:///sample_data/crm/crm.db
+    tables:
+      - {name: customers, primary_key: customer_id, watermark_column: updated_at}
+      - {name: agents,    primary_key: agent_id,    watermark_column: updated_at}
+      - {name: tickets,   primary_key: ticket_id,   watermark_column: updated_at}
+
+  - name: catalog                     # semi-structured: API payload (saved fixture)
+    type: filesystem
+    path: sample_data/catalog
+    include: ["*.json"]
+
+  - name: transcripts                 # semi-structured conversations with PII
+    type: filesystem
+    path: sample_data/transcripts
+    include: ["*.json"]
+
+  - name: knowledge                   # unstructured web content
+    type: filesystem
+    path: sample_data/knowledge
+    include: ["*.md", "*.html", "*.txt"]
+
+  - name: policies                    # unstructured binary documents
+    type: filesystem
+    path: sample_data/policies
+    include: ["*.pdf", "*.docx"]

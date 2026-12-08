@@ -1,0 +1,38 @@
+# docker-compose profile: S3 (MinIO) lake, Postgres warehouse, MongoDB doc store, Qdrant vectors.
+# For AWS: drop endpoint_url and use an IAM role. For Azure: see config/azure.yaml.
+lake:
+  backend: s3
+  bucket: convokb-lake
+  prefix: v1
+  endpoint_url: ${S3_ENDPOINT:-http://localhost:9000}
+  region: us-east-1
+  aws_access_key_id: ${AWS_ACCESS_KEY_ID:-convokb}
+  aws_secret_access_key: ${AWS_SECRET_ACCESS_KEY:-convokb-secret}
+
+warehouse_url: postgresql+psycopg2://convokb:convokb@${PG_HOST:-localhost}:5432/convokb
+
+docstore:
+  backend: mongodb
+  url: mongodb://${MONGO_HOST:-localhost}:27017
+  database: convokb
+
+vectorstore:
+  backend: qdrant              # or: backend: pgvector + url: <postgres url>
+  url: ${QDRANT_URL:-http://localhost:6333}
+  collection: convokb_chunks
+
+embedder:
+  type: hashing                # set to sentence-transformers (pip install .[semantic]) for semantic search
+  dim: 384
+
+chunking: {max_tokens: 60, overlap: 10, overlap_turns: 1}
+
+sources:
+  - {name: crm, type: sql, url: "sqlite:///sample_data/crm/crm.db",
+     tables: [{name: customers, primary_key: customer_id, watermark_column: updated_at},
+              {name: agents, primary_key: agent_id, watermark_column: updated_at},
+              {name: tickets, primary_key: ticket_id, watermark_column: updated_at}]}
+  - {name: catalog,     type: filesystem, path: sample_data/catalog,     include: ["*.json"]}
+  - {name: transcripts, type: filesystem, path: sample_data/transcripts, include: ["*.json"]}
+  - {name: knowledge,   type: filesystem, path: sample_data/knowledge,   include: ["*.md", "*.html", "*.txt"]}
+  - {name: policies,    type: filesystem, path: sample_data/policies,    include: ["*.pdf", "*.docx"]}

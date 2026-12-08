@@ -10,6 +10,7 @@ The whole thing runs on a laptop with no external services (`make demo`). Switch
 
 ## Description
 
+| Area | Implementation |
 |---|---|
 | Structured/unstructured data engineering & ingestion | `connectors.py` (SQL, filesystem, REST) + `parsers.py` (PDF, DOCX, HTML, MD, JSON transcripts, Parquet) |
 | Data connectivity | Pluggable connectors with incremental **watermarks**, pagination, retries, bearer auth |

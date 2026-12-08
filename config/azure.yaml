@@ -1,0 +1,25 @@
+# Azure profile: Blob Storage / ADLS Gen2 lake, Azure Database for PostgreSQL (+pgvector), Cosmos DB (Mongo API).
+lake:
+  backend: azure
+  container: convokb-lake
+  prefix: v1
+  connection_string: ${AZURE_STORAGE_CONNECTION_STRING}
+
+warehouse_url: ${AZURE_PG_URL}
+
+docstore:
+  backend: mongodb
+  url: ${COSMOS_MONGO_URL}
+  database: convokb
+
+vectorstore:
+  backend: pgvector
+  url: ${AZURE_PG_URL}
+
+embedder: {type: sentence-transformers, model: sentence-transformers/all-MiniLM-L6-v2}
+chunking: {max_tokens: 250, overlap: 40, overlap_turns: 1}
+
+sources:
+  - {name: transcripts, type: filesystem, path: /mnt/exports/transcripts, include: ["*.json"]}
+  - {name: crm_api, type: rest, url: "https://crm.internal.example.com/api/v1/accounts",
+     token: "${CRM_API_TOKEN}", records_path: data, next_path: next}
